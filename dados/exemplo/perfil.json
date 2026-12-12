@@ -1,0 +1,16 @@
+{
+  "horizontal": [
+    -20,
+    0,
+    20
+  ],
+  "vertical": [
+    -10,
+    0,
+    10
+  ],
+  "repouso": 0,
+  "ganho": 1,
+  "peso": 1,
+  "tempo": 800
+}

@@ -1,0 +1,18 @@
+{
+  "texto": "OI",
+  "pausado": true,
+  "acoes": [
+    {
+      "tecla": "O",
+      "t_ms": 1500
+    },
+    {
+      "tecla": "I",
+      "t_ms": 3200
+    },
+    {
+      "tecla": "Pausa",
+      "t_ms": 4400
+    }
+  ]
+}
