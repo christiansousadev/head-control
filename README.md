@@ -1,12 +1,14 @@
-# HeadControl · Teclado virtual por permanência
+# HeadControl · Dwell-based virtual keyboard
 
-Protótipo de acessibilidade para digitar movendo a cabeça. No exemplo, uma breve passagem pela tecla I é cancelada. Duas permanências completas escrevem OI e uma pausa impede a última tentativa de digitação.
+[![Ler em português (PT-BR)](docs/readme-pt-br.svg)](README.pt-BR.md)
 
-![Demonstração sintética](docs/demo.gif)
+Explore an accessibility prototype that turns head orientation into a pointer. To type, hold the pointer on a key until its progress ring fills. The sample shows how a quick pass over a key gets canceled while two deliberate selections produce **OI** (“hello” in Portuguese).
 
-## Rodar a demonstração
+![Synthetic head movement selects O and I, then activates pause](docs/demo.gif)
 
-Com Python 3.12 e PowerShell, abra esta pasta. A demonstração funciona com os dados sintéticos versionados e dispensa webcam. O preparo inicial baixa dependências.
+## Run the replay without a camera
+
+Open PowerShell in the repository root with Python 3.12 available as `python`. The first installation downloads the dependencies. The replay uses synthetic timestamps and coordinates and runs locally.
 
 ```powershell
 python -m venv .venv
@@ -17,15 +19,25 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m head_control usar
 ```
 
-Confira em `saida/sessao.json` a seleção de O aos 1500 ms e de I aos 3200 ms. A pausa entra aos 4400 ms. O comando `demo --sem-janela --midia` recria a demonstração visual. O modo `usar` abre o teclado completo. Mantenha o ponteiro sobre uma tecla pelo tempo indicado ou use o teclado físico. O botão de ajustes muda tamanho, tempo, contraste e resposta.
+The replay uses a reduced keyboard and the [sample profile](dados/exemplo/perfil.json), with an 800 ms dwell time, zero dead zone and no smoothing. Compare `saida/sessao.json` with the [expected session](dados/esperados/sessao.json) after replaying [oi.jsonl](dados/exemplo/oi.jsonl).
 
-## Seleção por permanência
+| Time | Action | Text |
+|---|---|---|
+| 1.5 s | Confirm O | O |
+| 3.2 s | Confirm I | OI |
+| 4.4 s | Pause. The last attempted selection is ignored. | OI |
 
-Um anel acompanha o tempo no alvo. Sair da tecla zera a contagem. Após a confirmação, afaste-se por 150 ms para liberar uma nova letra. Durante a pausa, a área de retomada e o botão da janela continuam ativos. Uma leitura inválida cancela a seleção em andamento. Quatro décimos de segundo de ausência levam à pausa automática. A retomada pede passagem por um espaço neutro.
+![Replay keyboard after selecting the letters O and I](docs/tela.png)
 
-## Câmera opcional
+## Try the full keyboard
 
-Instale as dependências adicionais e guarde o modelo oficial do MediaPipe em `modelos/face.task` dentro da pasta do projeto. Os comandos abaixo fazem o download uma vez. A captura e a interpretação ocorrem no computador.
+Close the replay to proceed to `usar`, the final command above. Without a camera you can click keys or type with the physical keyboard. Use **Ajustes** to change dwell time (300–5,000 ms), gain (20–250%), contrast and letter size. **Apagar** removes the last character. To clear the text, choose **Limpar** followed by **Confirmar**.
+
+The [selection logic](head_control/permanencia.py) cancels the timer when you leave a key or tracking becomes invalid. After a selection, move off the key for at least 150 ms to allow another. After 400 ms of invalid tracking, the keyboard pauses. Choose **Retomar** or use the toolbar, then pass through a gap between keys to resume.
+
+## Optional head tracking
+
+Install the camera dependencies and download the MediaPipe Face Landmarker model to `modelos/face.task`. Keep a single face in view. Set a different camera index if required.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-camera.txt
@@ -35,12 +47,14 @@ Invoke-WebRequest -Uri 'https://storage.googleapis.com/mediapipe-models/face_lan
 .\.venv\Scripts\python.exe -m head_control usar --camera 0 --perfil local/perfis/pessoal.json
 ```
 
-Ajuste a câmera para que apenas uma pessoa apareça. Indique o centro, depois cada extremo confortável. Use Espaço para confirmar ou Esc para cancelar. O arquivo local guarda limites e parâmetros de controle. O cálculo usa a orientação estimada do rosto e calibra os dois sentidos de cada eixo separadamente. Altere o índice 0 se necessário.
+During [calibration](head_control/pose.py), face the center, then look left, right, up and down within a comfortable range. At each position wait for **12/12** valid samples and press Space. Esc cancels. The resulting profile records the movement limits of each axis separately and starts with an 850 ms dwell time. If the center lies outside the measured range, repeat calibration.
 
-Para usar o ponteiro do monitor principal, acrescente `--controlar-sistema` ao comando de uso com câmera e confirme. Esse modo troca o teclado por uma área de teste do mouse. O movimento estável em raio de 20 pixels dispara um clique. Use a pausa da janela e Esc para sair. O simulador usa `dados/exemplo/perfil.json`, com zona de repouso zero e suavização desligada.
+To control the primary monitor pointer, add `--controlar-sistema` to the camera-enabled `usar` command and confirm the dialog. This replaces the keyboard with a mouse test area. Keeping the pointer within a 20-pixel radius for the dwell time triggers a real click. Pause from the window and press Esc with the window focused to exit.
 
-## Verificação e limites
+## Validation and limits
 
-Os testes usam o relógio da sequência sintética. Os resultados de referência são determinísticos. Luz, enquadramento e resolução da câmera afetam o uso ao vivo. A validação automatizada cobre os dados simulados e preserva o controle do computador. A sessão com câmera e os atalhos reais precisam ser conferidos no equipamento de destino.
+The [tests](tests/test_teclado.py) check timing, repeated letters, tracking loss and calibration limits. Add `--midia --sem-janela` to `demo` to regenerate the images. The synthetic replay exercises selection logic. Comfort, camera accuracy and system control must be assessed separately on the target device.
 
-[Captura da interface](docs/tela.png) · [Exemplos de entrada](dados/exemplo) · [Resultados esperados](dados/esperados)
+---
+
+[**Developer Christian Sousa**](https://christiansousa.dev)
